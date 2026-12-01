@@ -26,17 +26,16 @@ ids :: Parser [ID]
 ids = sepEndBy1 number $ char '\n'
 
 -- solve
-
--- part 1
-part1 :: [ID] -> Integer
-part1 ids = 
-    let sortedPairs = sortBy (comparing (Down . snd)) (Map.toList (frequencies ids))
-    in product (map fst (take 3 sortedPairs))
-
 frequencies :: [ID] -> Map.Map ID Int
 frequencies ids = Map.fromListWith (+) [(n,1) | n <- ids]
 
+solve :: ((ID, Int) -> (ID, Int) -> Ordering) -> Int -> [ID] -> ID
+solve comp n ids = product . map fst . take n $ sortBy comp (Map.toList (frequencies ids))
+
+-- part 1
+part1 :: [ID] -> Integer
+part1 = solve (comparing (Down . snd)) 3
+
 -- part 2
 part2 :: [ID] -> Integer
-part2 ids = 
-    product . map fst . take 3 $ sortBy (comparing snd) (Map.toList (frequencies ids))
+part2 = solve (comparing snd) 3
