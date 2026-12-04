@@ -27,9 +27,9 @@ parseGrid rows@(firstRow : _) =
           ]
     }
 
-isSquare :: Grid -> (Int, Int) -> Int -> Bool
-isSquare grid (r, c) s =
-  let corners = [(r, c), (r + s, c), (r, c + s), (r + s, c + s)]
+isSquare :: Grid -> (Int, Int) -> (Int, Int) -> Bool
+isSquare grid (r, c) (dr, dc) =
+  let corners = [(r, c), (r + dr, c + dc), (r - dc, c + dr), (r + dr - dc, c + dc + dr)]
    in all (`Set.member` trees grid) corners
 
 part1 :: Grid -> Int
@@ -39,5 +39,5 @@ part1 grid@(Grid {width, height}) =
     | r <- [0 .. height - 1],
       c <- [0 .. width - 1],
       s <- [1 .. min (height - 1 - r) (width - 1 - c)],
-      isSquare grid (r, c) s
+      isSquare grid (r, c) (s, 0)
     ]
