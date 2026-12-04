@@ -1,0 +1,43 @@
+import Data.Set qualified as Set
+
+main :: IO ()
+main = do
+  input <- getContents
+  let grid = parseGrid (lines input)
+   in do
+        print (part1 grid)
+
+data Grid = Grid
+  { width :: Int,
+    height :: Int,
+    trees :: Set.Set (Int, Int)
+  }
+
+parseGrid :: [String] -> Grid
+parseGrid rows@(firstRow : _) =
+  Grid
+    { width = length firstRow,
+      height = length rows,
+      trees =
+        Set.fromList
+          [ (r, c)
+          | (r, row) <- zip [0 ..] rows,
+            (c, ch) <- zip [0 ..] row,
+            ch == '#'
+          ]
+    }
+
+isSquare :: Grid -> (Int, Int) -> Int -> Bool
+isSquare grid (r, c) s =
+  let corners = [(r, c), (r + s, c), (r, c + s), (r + s, c + s)]
+   in all (`Set.member` trees grid) corners
+
+part1 :: Grid -> Int
+part1 grid@(Grid {width, height}) =
+  length
+    [ ()
+    | r <- [0 .. height - 1],
+      c <- [0 .. width - 1],
+      s <- [1 .. min (height - 1 - r) (width - 1 - c)],
+      isSquare grid (r, c) s
+    ]
