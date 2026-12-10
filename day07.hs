@@ -1,29 +1,36 @@
+import Data.Map.Strict (Map)
+import Data.Map.Strict qualified as Map
 import Text.Parsec
 import Text.Parsec.String (Parser)
-import Data.Map.Strict (Map)
-import qualified Data.Map.Strict as Map
 
 main :: IO ()
 main = do
   input <- getContents
   case parse (sepEndBy instruction newline) "stdin" input of
     Left err -> print err
-    Right instructions -> print (part1 (Map.fromList instructions))
+    Right instructions -> do
+      print (part1 (Map.fromList instructions))
+      print (part2 instructions)
 
 part1 :: Tree -> Point
 part1 tree = resolve tree "SHOVEL"
 
+part2 :: [(Name, Instruction)] -> Point
+part2 instructions =
+  let known = Map.fromList [(subject, point) | (subject, At point) <- instructions]
+   in (0, 0)
+
 resolve :: Tree -> Name -> Point
 resolve tree target =
-    case tree Map.! target of
-        At point -> point
-        Offset (dx, dy) origin ->
-            let (x, y) = resolve tree origin
-            in (x + dx, y + dy)
-        Between left right ->
-            let (lx, ly) = resolve tree left
-                (rx, ry) = resolve tree right
-            in (div (lx + rx) 2, div (ly + ry) 2)
+  case tree Map.! target of
+    At point -> point
+    Offset (dx, dy) origin ->
+      let (x, y) = resolve tree origin
+       in (x + dx, y + dy)
+    Between left right ->
+      let (lx, ly) = resolve tree left
+          (rx, ry) = resolve tree right
+       in (div (lx + rx) 2, div (ly + ry) 2)
 
 type Name = String
 
@@ -80,9 +87,10 @@ instruction :: Parser (Name, Instruction)
 instruction = do
   subject <- name
   _ <- string " is "
-  body <- choice
-    [ instructionAt ,
-      instructionOffset ,
-      instructionBetween
-    ]
+  body <-
+    choice
+      [ instructionAt,
+        instructionOffset,
+        instructionBetween
+      ]
   pure (subject, body)
