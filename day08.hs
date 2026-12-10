@@ -72,7 +72,6 @@ charAt seed index
 triangular :: Integer -> Integer
 triangular k = k * (k + 1) `div` 2
 
--- Find the smallest step whose appended block ends after offset.
 stepContaining :: Integer -> Integer
 stepContaining offset = search 1 (offset + 1)
   where
